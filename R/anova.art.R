@@ -39,7 +39,8 @@
 #' argument is passed to \code{\link{artlm}}. See 'Details'.
 #' @param type Type of ANOVAs to conduct. If \code{type} is \code{1} or
 #' \code{"I"}, then conducts Type I ANOVAs using \code{\link{anova}}.
-#' Otherwise, conducts Type II or Type III ANOVAs using \code{\link[car]{Anova}}.
+#' Otherwise, conducts Type II or Type III ANOVAs using \code{\link[car]{Anova}}
+#' by default.
 #' The default is Type III \emph{if} the underlying model supports it. Models
 #' fit with \code{Error} terms are fit using \code{\link{aov}}, which only
 #' supports Type I ANOVAs.
@@ -54,6 +55,10 @@
 #' @param all.rows Show all rows of the resulting ANOVA tables? By default
 #' (\code{FALSE}), shows only the rows that are relevant depending on the type
 #' of \code{response}.
+#' @param ddf Denominator degrees-of-freedom method for mixed-effects F tests.
+#' Choose \code{"Satterthwaite"} or \code{"Kenward-Roger"} to use lmerTest
+#' for Type I, II, or III tests. Defaults to the method supplied to
+#' \code{\link{art}}. Use \code{NULL} to select the default ANOVA backend.
 #' @param x An object of class \code{\link{art}}.
 #' @param verbose When \code{TRUE}, sums of squares and residual sum of squares
 #' in addition to degrees of freedom are printed in some ANOVA types (e.g.
@@ -80,7 +85,8 @@ anova.art = function(object,
     factor.contrasts="contr.sum",
     test=c("F", "Chisq"),
     all.rows=FALSE,
-    ...
+    ...,
+    ddf=object$ddf
 ) {
     #sensible names for generic parameters
     m = object
@@ -90,6 +96,16 @@ anova.art = function(object,
     type = as.character(type)
     type = match.arg(type)
     test = match.arg(test)
+
+    if (!is.null(ddf)) {
+        if (m$n.grouping.terms == 0 || test != "F") {
+            stop("'ddf' is only supported for F tests on mixed-effects models.")
+        }
+        ddf = match.arg(ddf, c("Satterthwaite", "Kenward-Roger"))
+        if (!requireNamespace("lmerTest", quietly=TRUE)) {
+            stop("Package 'lmerTest' is required when 'ddf' is specified.")
+        }
+    }
 
     #get transformed responses based on response type requested
     responses = switch(response,
@@ -116,7 +132,7 @@ anova.art = function(object,
         m.l = artlm(m, aligned.by.term, response=response, factor.contrasts=factor.contrasts)
 
         #run anova and extract desired results
-        anova.j = flat.anova(m.l, type=type, test=test, ...)
+        anova.j = flat.anova(m.l, type=type, test=test, ..., ddf=ddf)
         if (j == 1) table.description = attr(anova.j, "description")
 
         #extract desired result rows from anova
