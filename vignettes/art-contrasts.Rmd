@@ -254,6 +254,19 @@ variable constructed by `artlm.con()` with the names of the factors involved con
 contrast(emmeans(artlm.con(m.art, "X1:X2"), ~ X1X2), method = "pairwise")
 ```
 
+### Pairwise comparisons within one factor
+
+To compare levels of `X2` within each level of `X1`, add `X1` as a grouping variable in the means grid. The ART-C model uses the combined factor `X1X2`, whose levels in this example start with the `X1` value followed by a comma.
+
+```{r message = FALSE}
+means = emmeans(artlm.con(m.art, "X1:X2"), ~ X1X2)
+cell_levels = levels(means)$X1X2
+x1_levels = sub(",.*", "", cell_levels)
+by_x1 = emmeans::add_grouping(means, "X1", "X1X2", x1_levels)
+pairs(by_x1, by = "X1", adjust = "holm")
+```
+
+The output contains the three pairwise comparisons of `X2` for each level of `X1`. The Holm adjustment applies separately within each `X1` level.
 
 ### Tests of _differences of differences_ in interactions
 
