@@ -58,6 +58,9 @@
 #' from \code{\link{aov}}. Disabling this check is not recommended unless you
 #' know what you are doing; the most common uses of \code{Error()} (e.g.
 #' in repeated measures designs) involve categorical variables (factors).
+#' @param ddf Denominator degrees-of-freedom method for mixed-effects F tests
+#' in \code{anova()}, \code{summary()}, and \code{print()}. See
+#' \code{\link{anova.art}} for supported methods.
 #' @return An object of class \code{"art"}:
 #'
 #' \item{call}{ The call used to generate the transformed data. }
@@ -153,10 +156,18 @@
 art = function(formula, data,
     #number of digits to round aligned responses to before ranking (to ensure ties are computed consistently)
     rank.comparison.digits = -floor(log10(.Machine$double.eps ^ 0.5)),
-    check.errors.are.factors = TRUE
+    check.errors.are.factors = TRUE,
+    ddf = NULL
 ) {
     #parse and validate formula
     f = parse.art.formula(formula)
+
+    if (!is.null(ddf)) {
+        if (f$n.grouping.terms == 0) {
+            stop("'ddf' is only supported for mixed-effects models.")
+        }
+        ddf = match.arg(ddf, c("Satterthwaite", "Kenward-Roger"))
+    }
 
     #generate base model data frame (fixed effects only)
     if (missing(data)) {
@@ -231,6 +242,7 @@ art = function(formula, data,
     m$data = data
     m$n.grouping.terms = f$n.grouping.terms
     m$n.error.terms = f$n.error.terms
+    m$ddf = ddf
     m
 }
 

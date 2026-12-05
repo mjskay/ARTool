@@ -12,7 +12,8 @@
   factor.contrasts = "contr.sum",
   test = c("F", "Chisq"),
   all.rows = FALSE,
-  ...
+  ...,
+  ddf = object$ddf
 )
 
 \method{print}{anova.art}(x, verbose = FALSE, digits = 5, ...)
@@ -26,7 +27,8 @@ argument is passed to \code{\link{artlm}}. See 'Details'.}
 
 \item{type}{Type of ANOVAs to conduct. If \code{type} is \code{1} or
 \code{"I"}, then conducts Type I ANOVAs using \code{\link{anova}}.
-Otherwise, conducts Type II or Type III ANOVAs using \code{\link[car]{Anova}}.
+Otherwise, conducts Type II or Type III ANOVAs using \code{\link[car]{Anova}}
+by default.
 The default is Type III \emph{if} the underlying model supports it. Models
 fit with \code{Error} terms are fit using \code{\link{aov}}, which only
 supports Type I ANOVAs.}
@@ -48,6 +50,11 @@ of \code{response}.}
 \item{\dots}{Additional arguments passed to \code{\link[car]{Anova}} or
 \code{\link{anova}} by \code{anova.art} or to \code{\link{print}} by
 \code{print.anova.art}.}
+
+\item{ddf}{Denominator degrees-of-freedom method for mixed-effects F tests.
+Choose \code{"Satterthwaite"} or \code{"Kenward-Roger"} to use lmerTest
+for Type I, II, or III tests. Defaults to the method supplied to
+\code{\link{art}}. Use \code{NULL} to select the default ANOVA backend.}
 
 \item{x}{An object of class \code{\link{art}}.}
 

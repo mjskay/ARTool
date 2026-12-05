@@ -17,17 +17,26 @@ flat.anova = function(m, ...) {
 #' @importFrom stats anova
 #' @importFrom car Anova
 #' @importFrom magrittr %<>%
-flat.anova.default = function(m, type="III", test="F", ...) {
+flat.anova.default = function(m, type="III", test="F", ..., ddf=NULL) {
     #get ANOVA table
-    a = switch(type,
-        I = anova(m, test=test, ...),
-        II = Anova(m, type="II", test=test, ...),
-        III = Anova(m, type="III", test=test, ...)[-1,]	#first row is intercept => ignore
-    )
+    if (is.null(ddf)) {
+        a = switch(type,
+            I = anova(m, test=test, ...),
+            II = Anova(m, type="II", test=test, ...),
+            III = Anova(m, type="III", test=test, ...)[-1,] #drop intercept
+        )
+    } else {
+        a = anova(lmerTest::as_lmerModLmerTest(m), type=type, ddf=ddf, ...)
+    }
 
     #get the anova description from the heading
     description = strsplit(attr(a, "heading"),"\n")[[1]]
-    if (type == "I") description %<>% paste("(Type I)") #Type I ANOVAs don't include the label themselves
+    if (!is.null(ddf)) {
+        a = a[, c("F value", "NumDF", "DenDF", "Pr(>F)")]
+        names(a) = c("F", "Df", "Df.res", "Pr(>F)")
+    } else if (type == "I") {
+        description %<>% paste("(Type I)") #Type I ANOVAs don't include the label themselves
+    }
     
     #add a column to keep track of the term name (rather than as row names because
     #in some instances this will not be unique, and row names must be unique)

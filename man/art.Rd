@@ -8,7 +8,8 @@ art(
   formula,
   data,
   rank.comparison.digits = -floor(log10(.Machine$double.eps^0.5)),
-  check.errors.are.factors = TRUE
+  check.errors.are.factors = TRUE,
+  ddf = NULL
 )
 }
 \arguments{
@@ -36,6 +37,10 @@ as numeric and passing it to \code{Error()}, yielding incorrect results
 from \code{\link{aov}}. Disabling this check is not recommended unless you
 know what you are doing; the most common uses of \code{Error()} (e.g.
 in repeated measures designs) involve categorical variables (factors).}
+
+\item{ddf}{Denominator degrees-of-freedom method for mixed-effects F tests
+in \code{anova()}, \code{summary()}, and \code{print()}. See
+\code{\link{anova.art}} for supported methods.}
 }
 \value{
 An object of class \code{"art"}:

@@ -8,6 +8,46 @@ library(ARTool)
 
 context("anova.art")
 
+test_that("mixed-effects ANOVAs use the requested denominator degrees of freedom", {
+    skip_if_not_installed("lmerTest")
+    data(Higgins1990Table5, package="ARTool")
+    m = art(DryMatter ~ Moisture*Fertilizer + (1|Tray), data=Higgins1990Table5)
+    fit = lmerTest::as_lmerModLmerTest(artlm(m, "Fertilizer"))
+    columns = c("F value", "NumDF", "DenDF", "Pr(>F)")
+
+    for (ddf in c("Satterthwaite", "Kenward-Roger")) {
+        for (type in c("I", "II", "III")) {
+            expected = anova(fit, type=type, ddf=ddf)["Fertilizer", columns]
+            result = anova(m, type=type, ddf=ddf)
+            actual = result[result$Term == "Fertilizer", c("F", "Df", "Df.res", "Pr(>F)")]
+            expect_equal(unlist(actual, use.names=FALSE), unlist(expected, use.names=FALSE))
+        }
+    }
+})
+
+test_that("the chosen approximation is used in ANOVA and summary", {
+    skip_if_not_installed("lmerTest")
+    data(Higgins1990Table5, package="ARTool")
+    m = art(DryMatter ~ Moisture*Fertilizer + (1|Tray), data=Higgins1990Table5,
+        ddf="Satterthwaite")
+    default = art(DryMatter ~ Moisture*Fertilizer + (1|Tray), data=Higgins1990Table5)
+
+    expect_equal(anova(m), anova(default, ddf="Satterthwaite"))
+    expect_equal(anova(m, ddf=NULL), anova(default))
+    expect_match(attr(summary(m)$aligned.anova, "table.description"), "Satterthwaite")
+})
+
+test_that("denominator degrees of freedom methods require a mixed-effects F test", {
+    data(Higgins1990Table5, package="ARTool")
+    f = DryMatter ~ Moisture*Fertilizer
+    m = art(f, data=Higgins1990Table5)
+    mixed = art(update(f, . ~ . + (1|Tray)), data=Higgins1990Table5)
+
+    expect_error(art(f, data=Higgins1990Table5, ddf="Satterthwaite"), "mixed-effects")
+    expect_error(anova(m, ddf="Satterthwaite"), "mixed-effects")
+    expect_error(anova(mixed, ddf="Kenward-Roger", test="Chisq"), "F tests")
+})
+
 
 comparable.anova = function(m, include.error=FALSE) {
     #get an anova from a model in a form that is easy to compare
