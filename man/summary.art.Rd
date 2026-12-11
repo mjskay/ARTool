@@ -20,9 +20,9 @@ Summary and diagnostics for aligned rank transformed data
 \details{
 This function gives diagnostic output to help evaluate whether the ART
 procedure is appropriate for an analysis. It tests that column sums of
-aligned responses are ~0 and that F values of ANOVAs on aligned responses
-not of interest are ~0. For more details on these diagnostics see Wobbrock
-\emph{et al.} (2011).
+aligned responses are ~0 after dividing by the number of observations.
+It also tests that F values of ANOVAs on aligned responses not of interest
+are ~0. For more details on these diagnostics see Wobbrock \emph{et al.} (2011).
 }
 \references{
 Wobbrock, J. O., Findlater, L., Gergle, D., and Higgins, J. J.

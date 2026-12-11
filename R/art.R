@@ -241,9 +241,9 @@ art = function(formula, data,
 #'
 #' This function gives diagnostic output to help evaluate whether the ART
 #' procedure is appropriate for an analysis. It tests that column sums of
-#' aligned responses are ~0 and that F values of ANOVAs on aligned responses
-#' not of interest are ~0. For more details on these diagnostics see Wobbrock
-#' \emph{et al.} (2011).
+#' aligned responses are ~0 after dividing by the number of observations.
+#' It also tests that F values of ANOVAs on aligned responses not of interest
+#' are ~0. For more details on these diagnostics see Wobbrock \emph{et al.} (2011).
 #'
 #' @param object An object of class \code{\link{art}}.
 #' @param \dots Potentially further arguments passed from other methods.
@@ -264,9 +264,10 @@ summary.art = function(object, ...) {
     #sensible names for generic parameters
     m = object
 
-    #verify that aligned responses sum to 0 (using fuzzy compare)
+    #verify that aligned responses sum to 0 relative to the sample size
     m$aligned.col.sums = colSums(m$aligned)
-    if (!isTRUE(all.equal(as.vector(m$aligned.col.sums), rep(0, length(m$aligned.col.sums))))) {
+    aligned.means = m$aligned.col.sums / nrow(m$aligned)
+    if (!isTRUE(all.equal(as.vector(aligned.means), rep(0, length(aligned.means))))) {
         stop("Aligned responses do not sum to ~0. ART may not be appropriate.")
     }
 
